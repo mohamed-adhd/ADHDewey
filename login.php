@@ -1,8 +1,31 @@
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = $_POST["username"] ?? "neondb_owner";
-    $password = $_POST["password"] ?? "npg_cgRPOV6GsM5X";
+session_start();
+$message = "";
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $conn = pg_connect(getenv('DATABASE_URL'));
+    if (!$conn) {
+        $message = "Server error";
+    } else {
+        $user = $_POST["username"] ?? "";
+        $pass = $_POST["password"] ?? "";
+
+        $result = pg_query_params(
+            $conn,
+            "SELECT id, password FROM users WHERE username = $1",
+            [$user]
+        );
+
+        $row = $result ? pg_fetch_assoc($result) : false;
+
+        if ($row && password_verify($pass, $row['password'])) {
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $row['id'];
+            $message = "Login successful";
+        } else {
+            $message = "Invalid username or password";
+        }
+    }
 }
 ?>
 
@@ -12,11 +35,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <link rel="stylesheet" href="css/login.css">
         <link rel="stylesheet" href="shared.css">
         <script src="js/login.js"></script>
-
-        
-    
-    
-    
     </head>
     <body>
         <div class="heads">
@@ -29,17 +47,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form id="login-form" method="POST" action="login.php">
                   <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
                     <div class="floating-input-group">
-                    <input type="text" class="floating-input" placeholder=" " id="email">
+                    <input type="text" class="floating-input" placeholder=" " id="email" name="email">
                     <label class="floating-label" for="email">Email Address</label>
                     </div>
                     <div class="floating-input-group">
-                    <input type="text" class="floating-input" placeholder=" " id="password">
+                    <input type="text" class="floating-input" placeholder=" " id="password" name="password">
                     <label class="floating-label" for="email">Email Address</label>
                     </div>
                 </div>
                 <div style="text-align: center;">
         <div class="buttons">
-  <button class="blob-btn" onclick="logincheck()">
+  <button type="submit" class="blob-btn" onclick="logincheck()">
     login
     <span class="blob-btn__inner">
       <span class="blob-btn__blobs">
@@ -74,6 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
                 </form>
+                <div><?= htmlspecialchars($message) ?></div>
             <p id="error-box"></p>
 
 </div>
