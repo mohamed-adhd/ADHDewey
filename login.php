@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $row = $result ? pg_fetch_assoc($result) : false;
 
-        if ($pass==$row['password']) {
+        if ($pass==$row['pasddsword']) {
 
 
 
@@ -30,7 +30,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 
-        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             $message = "Login successful";
             header("Location: index.php");
             exit;
