@@ -3,28 +3,41 @@ session_start();
 $message = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $conn = pg_connect(getenv('DATABASE_URL'));
+    $conn = pg_connect("postgresql://neondb_owner:npg_cgRPOV6GsM5X@ep-summer-boat-b88oghke-pooler.c-14.us-east-1.aws.neon.tech/neondb?sslmode=require");
     if (!$conn) {
         $message = "Server error";
     } else {
-        $user = $_POST["username"] ?? "";
+        $user = $_POST["email"] ?? "";
         $pass = $_POST["password"] ?? "";
 
         $result = pg_query_params(
             $conn,
-            "SELECT id, password FROM users WHERE username = $1",
+            "SELECT password FROM users WHERE username = $1",
             [$user]
         );
 
         $row = $result ? pg_fetch_assoc($result) : false;
 
-        if ($row && password_verify($pass, $row['password'])) {
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = $row['id'];
+        if ($pass==$row['password']) {
+
+
+
+
+
+
+
+
+
+
+
+        
             $message = "Login successful";
+            header("Location: index.php");
+            exit;
         } else {
             $message = "Invalid username or password";
         }
+
     }
 }
 ?>
@@ -57,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div style="text-align: center;">
         <div class="buttons">
-  <button type="submit" class="blob-btn" onclick="logincheck()">
+  <button type="submit" class="blob-btn">
     login
     <span class="blob-btn__inner">
       <span class="blob-btn__blobs">
