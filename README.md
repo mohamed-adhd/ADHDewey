@@ -1,2 +1,4 @@
-state : queued after Oscuola
-
+- desktop app to manage ,buy and rent online books and pdf 
+- built in rust
+- originally it was supposed to be a web app but being the web hater i am decided to make it in rust
+- state : queued after packrat
